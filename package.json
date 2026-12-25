@@ -1,0 +1,17 @@
+{
+  "name": "tracker",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "setup": "pnpm -C server install && cd app && yarn install && yarn build",
+    "build": "cd app && yarn build",
+    "start": "pnpm -C server start",
+    "dev": "cd app && yarn dev",
+    "dev:server": "pnpm -C server dev",
+    "typecheck": "pnpm -C server typecheck && cd app && yarn typecheck",
+    "backup": "pnpm -C server backup",
+    "studio": "pnpm -C server studio",
+    "user": "pnpm -C server user",
+    "tag": "pnpm -C server tag && cd app && yarn tag"
+  }
+}

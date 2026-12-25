@@ -1,0 +1,10 @@
+node_modules
+app/dist
+server/generated
+server/data
+.idea
+.env
+.yarn
+*.tsbuildinfo
+# the root has no dependencies; pnpm creates this when you run its shortcuts
+/pnpm-lock.yaml
