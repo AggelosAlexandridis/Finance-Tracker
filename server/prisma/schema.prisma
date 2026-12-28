@@ -1,0 +1,255 @@
+// Plan rows are keyed by (planId, id) because a copied plan keeps the ids of the plan it was copied from.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+/// `username` is stored in lower case. An empty `passwordHash` marks the owner of data from before accounts existed;
+/// the server gives it a name and password on its next start (src/users.ts).
+model User {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  passwordHash String
+  admin        Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  sessions  Session[]
+  plans     Plan[]
+  meta      Meta?
+  snapshots Snapshot[]
+}
+
+/// one row per user: the state of that user's saved data
+model Meta {
+  userId      Int      @id
+  rev         Int
+  updatedAt   Float
+  savedAt     DateTime
+  /// the tab that made the last save, so its final save while closing can follow its own unconfirmed one
+  lastClient  String?
+  lastBaseRev Int?
+  lastSeq     Int?
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// `key` is the id the app uses. It is only unique per user, so `id` is "<userId>:<key>" (older rows: just the key).
+model Plan {
+  id            String   @id
+  userId        Int
+  key           String
+  name          String
+  position      Int
+  createdAt     DateTime
+  currency      String   @default("EUR")
+  defaultIncome Float    @default(0)
+  startMonth    String
+  endMonth      String
+
+  incomes       MonthIncome[]
+  incomeLines   IncomeLine[]
+  fixedExpenses FixedExpense[]
+  expenses      Expense[]
+  loans         Loan[]
+  goals         Goal[]
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, key])
+}
+
+model MonthIncome {
+  planId String
+  month  String
+  amount Float
+  plan   Plan   @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@id([planId, month])
+}
+
+/// income on top of the main income, e.g. a side job or a bonus
+model IncomeLine {
+  planId   String
+  id       String
+  month    String
+  position Int
+  name     String
+  amount   Float
+  plan     Plan   @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@id([planId, id])
+  @@index([planId, month])
+}
+
+model FixedExpense {
+  planId     String
+  id         String
+  position   Int
+  name       String
+  amount     Float
+  startMonth String
+  endMonth   String?
+  every      Int     @default(1)
+  plan       Plan    @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  items FixedExpenseItem[]
+  skips FixedExpenseSkip[]
+
+  @@id([planId, id])
+}
+
+model FixedExpenseItem {
+  planId         String
+  fixedExpenseId String
+  id             String
+  position       Int
+  name           String
+  amount         Float?
+  fixedExpense   FixedExpense @relation(fields: [planId, fixedExpenseId], references: [planId, id], onDelete: Cascade)
+
+  @@id([planId, fixedExpenseId, id])
+}
+
+model FixedExpenseSkip {
+  planId         String
+  fixedExpenseId String
+  month          String
+  fixedExpense   FixedExpense @relation(fields: [planId, fixedExpenseId], references: [planId, id], onDelete: Cascade)
+
+  @@id([planId, fixedExpenseId, month])
+}
+
+model Expense {
+  planId             String
+  id                 String
+  month              String
+  position           Int
+  name               String
+  amount             Float
+  fromFixedExpenseId String? /// set when this is a fixed expense edited for this month only
+  splitId            String? /// payments of one purchase split over several months share this id
+  splitPart          Int?
+  splitParts         Int?
+  splitPrice         Float?
+  splitRate          Float?
+  plan               Plan    @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  items ExpenseItem[]
+
+  @@id([planId, id])
+  @@index([planId, month])
+}
+
+model ExpenseItem {
+  planId    String
+  expenseId String
+  id        String
+  position  Int
+  name      String
+  amount    Float?
+  expense   Expense @relation(fields: [planId, expenseId], references: [planId, id], onDelete: Cascade)
+
+  @@id([planId, expenseId, id])
+}
+
+model Loan {
+  planId          String
+  id              String
+  position        Int
+  name            String
+  principal       Float
+  annualRate      Float  @default(0)
+  termMonths      Int?
+  installment     Float?
+  startMonth      String
+  paymentMode     String @default("installments") /// "installments" | "amount" (any amount each month)
+  interestMethod  String @default("monthly") /// "monthly" (rate ÷ 12) | "daily" (actual days ÷ 365)
+  paymentDay      Int?
+  firstPaymentDay Int?
+  interestFromDay Int? /// daily interest: day (in the month before startMonth) interest counts from
+  plan            Plan   @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  payments          LoanPayment[]
+  interestOverrides LoanInterestOverride[]
+
+  @@id([planId, id])
+}
+
+/// number of installments, or euros when the loan's paymentMode is "amount"
+model LoanPayment {
+  planId String
+  loanId String
+  month  String
+  amount Float
+  loan   Loan   @relation(fields: [planId, loanId], references: [planId, id], onDelete: Cascade)
+
+  @@id([planId, loanId, month])
+}
+
+model LoanInterestOverride {
+  planId String
+  loanId String
+  month  String
+  amount Float
+  loan   Loan   @relation(fields: [planId, loanId], references: [planId, id], onDelete: Cascade)
+
+  @@id([planId, loanId, month])
+}
+
+model Goal {
+  planId         String
+  id             String
+  position       Int
+  name           String
+  target         Float
+  deadline       String?
+  startingAmount Float   @default(0)
+  plan           Plan    @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  contributions GoalContribution[]
+
+  @@id([planId, id])
+}
+
+model GoalContribution {
+  planId String
+  goalId String
+  month  String
+  amount Float
+  goal   Goal   @relation(fields: [planId, goalId], references: [planId, id], onDelete: Cascade)
+
+  @@id([planId, goalId, month])
+}
+
+model Snapshot {
+  id      Int      @id @default(autoincrement())
+  userId  Int
+  rev     Int?
+  savedAt DateTime
+  data    String
+  note    String?
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, id])
+  @@index([savedAt])
+}
+
+/// `id` is the SHA-256 of the cookie's token; the token itself is never stored
+model Session {
+  id         String   @id
+  userId     Int
+  createdAt  DateTime @default(now())
+  lastUsedAt DateTime @default(now())
+  expiresAt  DateTime
+  remember   Boolean  @default(false)
+  userAgent  String?
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}

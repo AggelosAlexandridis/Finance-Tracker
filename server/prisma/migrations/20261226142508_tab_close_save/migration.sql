@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "Meta" ADD COLUMN "lastBaseRev" INTEGER;
+ALTER TABLE "Meta" ADD COLUMN "lastClient" TEXT;
+ALTER TABLE "Meta" ADD COLUMN "lastSeq" INTEGER;
