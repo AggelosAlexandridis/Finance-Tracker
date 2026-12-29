@@ -61,7 +61,7 @@ docker compose cp server:/app/data/backups ./tracker-backups   # copy them off t
 - **Privacy**: everyone only gets their own plans, and the admin can't open other people's in the app. The database isn't encrypted, so whoever runs the server could read it there.
 - **Remember me** (ticked by default) keeps you signed in for 30 days after you last use the app on that device; otherwise 12 hours without use.
 - Sign-in sets an HttpOnly, `SameSite=Lax` cookie (`Secure` over https) on the API host; the database stores only a SHA-256 of its token.
-- 10 login attempts per 15 minutes per IP (the IP comes from Nginx Proxy Manager's `X-Forwarded-For`, so keep the ports firewalled).
+- 10 login attempts per 15 minutes per IP (the IP is the one Nginx Proxy Manager adds to `X-Forwarded-For`; the server believes it only from a private or local address, so the proxy must reach it over one, and keep the ports firewalled).
 - If the session ends while you're editing, the sign-in screen appears and your unsaved edits are sent after you sign in again.
 - Tabs share one sign-in. If another tab signs in as someone else, the older tab is refused, so plans can't end up in the wrong account.
 - Settings → Account: change password (signs out your other devices), **Sign out** (also forgets the copy cached in that browser) and **Sign out everywhere**.

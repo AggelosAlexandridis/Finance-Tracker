@@ -19,11 +19,12 @@ declare module 'fastify' {
 }
 
 export async function buildApp({ logger = { level: process.env.LOG_LEVEL || 'info' } }: Pick<FastifyServerOptions, 'logger'> = {}) {
-  // trustProxy: Nginx Proxy Manager's headers give the client IP (rate limit) and https (secure cookie)
+  // Nginx Proxy Manager's headers give the client IP (rate limit) and https (secure cookie). Only private addresses are
+  // trusted as a proxy, or clients could fake their IP with their own X-Forwarded-For header.
   const app = Fastify({
     logger,
     bodyLimit: MAX_BODY,
-    trustProxy: true,
+    trustProxy: 'loopback, linklocal, uniquelocal',
     logController: new LogController({ disableRequestLogging: true }),
   });
 
