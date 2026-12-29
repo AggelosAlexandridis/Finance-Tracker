@@ -235,7 +235,10 @@ export function docToRows(doc: DocInput, userId: number): Rows {
   };
   const planKeys = uniqueIds();
 
-  (doc.plans || []).forEach((plan, position) => {
+  // old versions of the app, and the files they left behind, hold a single plan without a list
+  const plans = doc.plans ?? [{ id: 'main', name: 'Plan A', ...doc }];
+
+  plans.forEach((plan, position) => {
     const key = planKeys(plan.id);
     const planId = `${userId}:${key}`;
     const settings = plan.settings || {};

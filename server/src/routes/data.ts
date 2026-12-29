@@ -24,11 +24,7 @@ export default async function dataRoutes(app: FastifyInstance) {
   });
 
   const save = async (req: FastifyRequest, reply: FastifyReply) => {
-    const body = req.body as DocInput;
-    // a tab still running an old version of the app sends a single plan
-    const doc = body.plans ? body : { rev: body.rev, updatedAt: body.updatedAt, plans: [{ id: 'main', name: 'Plan A', ...body }] };
-
-    const result = await saveDocument(req.session.userId, doc);
+    const result = await saveDocument(req.session.userId, req.body as DocInput);
     if ('conflict' in result) return reply.code(409).send({ error: 'conflict', current: result.current });
     return { ok: true, rev: result.rev };
   };
