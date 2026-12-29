@@ -122,6 +122,7 @@ function LoanCard({ schedule, formatMoney, now, lastMonth, onEdit, onDelete, onS
   const { loan } = schedule;
   const principal = toNumber(loan.principal);
   const balanceNow = now < loan.startMonth ? principal : (schedule.byMonth[now]?.opening ?? schedule.endBalance);
+  const projectedAfter = loan.startMonth > lastMonth ? addMonths(loan.startMonth, -1) : lastMonth;
   const projection = schedule.payoffMonth ? null : projectPayoff(schedule.endBalance, schedule.rate, schedule.installment);
   const rows = schedule.rows.filter((row) => row.opening > 0.005);
 
@@ -173,8 +174,8 @@ function LoanCard({ schedule, formatMoney, now, lastMonth, onEdit, onDelete, onS
           </>
         ) : projection ? (
           <>
-            Your plan doesn't pay it off yet. If you pay 1 installment a month after {monthLabel(lastMonth)}, it would be paid
-            off in <strong>{monthLabel(addMonths(lastMonth, projection.months), true)}</strong>, with {formatMoney(projection.interest)}{' '}
+            Your plan doesn't pay it off yet. If you pay 1 installment a month after {monthLabel(projectedAfter)}, it would be paid
+            off in <strong>{monthLabel(addMonths(projectedAfter, projection.months), true)}</strong>, with {formatMoney(projection.interest)}{' '}
             more interest.
           </>
         ) : (

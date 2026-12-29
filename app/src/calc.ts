@@ -273,7 +273,7 @@ export function loanSchedule(loan: Loan, months: PlanData['months'], until: Year
 
   const rows: LoanRow[] = [];
   const byMonth: Record<YearMonth, LoanRow | undefined> = {};
-  const span = Math.max(0, monthDiff(loan.startMonth, until));
+  const span = monthDiff(loan.startMonth, until);
 
   for (let monthIndex = 0; monthIndex <= span; monthIndex++) {
     const yearMonth = addMonths(loan.startMonth, monthIndex);
@@ -443,7 +443,7 @@ interface Summary {
 export function derive(data: PlanData, now: YearMonth = currentYearMonth()) {
   const timeline = buildTimeline(data);
   const last = timeline.at(-1)!;
-  const schedules = data.loans.map((loan) => loanSchedule(loan, data.months, last > loan.startMonth ? last : loan.startMonth));
+  const schedules = data.loans.map((loan) => loanSchedule(loan, data.months, last));
 
   // contributions made before the visible range still count toward a goal
   let earliest = timeline[0];
