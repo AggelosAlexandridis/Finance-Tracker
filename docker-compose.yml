@@ -1,0 +1,38 @@
+services:
+  server:
+    image: registry.xenstack.dev/tracker-server:latest
+    container_name: tracker-server
+    restart: unless-stopped
+    init: true
+    env_file:
+      - .env
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
+    ports:
+      - "3011:3001"
+    volumes:
+      - tracker-data:/app/data
+    networks:
+      - tracker
+
+  app:
+    image: registry.xenstack.dev/tracker-app:latest
+    container_name: tracker-app
+    restart: unless-stopped
+    ports:
+      - "3010:80"
+    depends_on:
+      server:
+        condition: service_healthy
+    networks:
+      - tracker
+
+volumes:
+  tracker-data:
+
+networks:
+  tracker:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.29.0.0/16
