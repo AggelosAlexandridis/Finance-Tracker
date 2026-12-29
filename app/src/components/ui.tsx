@@ -32,7 +32,6 @@ interface NumberInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, '
   value: number | null | undefined;
   onChange: (value: number | null) => void;
   integer?: boolean;
-  /** for percentages, where 4.125 is never four thousand */
   rate?: boolean;
 }
 
