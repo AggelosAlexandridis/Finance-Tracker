@@ -128,7 +128,7 @@ export function useTrackerData(userId: number) {
 
       if (response.status === 409) {
         const { current } = await response.json();
-        writeLocal(rejectedKey(userId), { at: new Date().toISOString(), data: doc });
+        writeLocal(rejectedKey(userId), { at: new Date().toISOString(), data: pending.current ?? doc });
         adoptServer(current);
         setStatus('conflict');
         return;
@@ -242,9 +242,12 @@ export function useTrackerData(userId: number) {
   useEffect(() => {
     const refresh = async () => {
       if (document.visibilityState !== 'visible' || pending.current || saving.current) return;
+      const revBefore = rev.current;
+
       try {
         const server = await getServer(userId);
-        if (server && (Number(server.rev) || 0) !== rev.current && !pending.current && !saving.current) {
+        if (rev.current !== revBefore || pending.current || saving.current) return;
+        if (server && (Number(server.rev) || 0) !== rev.current) {
           adoptServer(server);
           setStatus('saved');
         }
