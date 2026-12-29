@@ -55,21 +55,17 @@ export async function buildApp({ logger = { level: process.env.LOG_LEVEL || 'inf
       const session = await currentSession(req, reply);
       if (!session) return reply.code(401).send({ error: 'signed-out', message: 'Please sign in' });
       req.session = session;
+
+      // Tabs share one cookie. If another tab signed in as someone else, this one must not act on that account.
+      if (Number(req.headers['x-tracker-user']) !== session.userId) {
+        return reply.code(401).send({ error: 'other-user', message: 'Another account is signed in in this browser' });
+      }
     });
 
     await signedIn.register(accountRoutes);
     await signedIn.register(userRoutes);
-
-    await signedIn.register(async (ownData) => {
-      // Tabs share one cookie. If another tab signed in as someone else, this one must not read or save under that account.
-      ownData.addHook('onRequest', async (req, reply) => {
-        if (Number(req.headers['x-tracker-user']) !== req.session.userId) {
-          return reply.code(401).send({ error: 'other-user', message: 'Another account is signed in in this browser' });
-        }
-      });
-      await ownData.register(dataRoutes);
-      await ownData.register(historyRoutes);
-    });
+    await signedIn.register(dataRoutes);
+    await signedIn.register(historyRoutes);
   });
 
   if (existsSync(DIST_DIR)) {

@@ -20,8 +20,10 @@ export const apiFetch = (path: string, options: RequestInit = {}) => fetch(`${AP
 export const userFetch = (userId: number, path: string, options: RequestInit = {}) =>
   apiFetch(path, { ...options, headers: { ...options.headers, 'X-Tracker-User': String(userId) } });
 
-const postJson = (path: string, body?: object) =>
-  apiFetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) });
+const postJson = (path: string, body: object, headers: HeadersInit = {}) =>
+  apiFetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
+
+const postAsUser = (userId: number, path: string, body: object = {}) => postJson(path, body, { 'X-Tracker-User': String(userId) });
 
 export async function getSession(): Promise<Session> {
   const response = await apiFetch('/api/session', { cache: 'no-store' });
@@ -55,7 +57,7 @@ async function requestError(request: Promise<Response>): Promise<string | null> 
 }
 
 export async function signOut(userId: number, everywhere = false) {
-  const error = await requestError(postJson(everywhere ? '/api/logout-all' : '/api/logout'));
+  const error = await requestError(postAsUser(userId, everywhere ? '/api/logout-all' : '/api/logout'));
   if (error) return error;
 
   for (const key of [dataKey(userId), rejectedKey(userId), LAST_USER_KEY]) localStorage.removeItem(key);
@@ -63,16 +65,16 @@ export async function signOut(userId: number, everywhere = false) {
   return null;
 }
 
-export const changePassword = (current: string, password: string) => requestError(postJson('/api/password', { current, password }));
+export const changePassword = (userId: number, current: string, password: string) => requestError(postAsUser(userId, '/api/password', { current, password }));
 
-export const addUser = (username: string, password: string) => requestError(postJson('/api/users', { username, password }));
+export const addUser = (userId: number, username: string, password: string) => requestError(postAsUser(userId, '/api/users', { username, password }));
 
-export const resetPassword = (id: number, password: string) => requestError(postJson(`/api/users/${id}/password`, { password }));
+export const resetPassword = (userId: number, id: number, password: string) => requestError(postAsUser(userId, `/api/users/${id}/password`, { password }));
 
-export const deleteUser = (id: number) => requestError(apiFetch(`/api/users/${id}`, { method: 'DELETE' }));
+export const deleteUser = (userId: number, id: number) => requestError(userFetch(userId, `/api/users/${id}`, { method: 'DELETE' }));
 
-export async function listUsers(): Promise<User[]> {
-  const response = await apiFetch('/api/users', { cache: 'no-store' });
+export async function listUsers(userId: number): Promise<User[]> {
+  const response = await userFetch(userId, '/api/users', { cache: 'no-store' });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return (await response.json()).users;
 }

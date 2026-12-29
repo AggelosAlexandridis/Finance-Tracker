@@ -52,7 +52,7 @@ export function Account({ user, notify, saveNow }: AccountProps) {
       {changing && (
         <PasswordForm
           askCurrent
-          onSubmit={changePassword}
+          onSubmit={(current, password) => changePassword(user.id, current, password)}
           onDone={() => {
             setChanging(false);
             notify('Password changed. Your other devices were signed out.', false);
@@ -129,14 +129,14 @@ export function People({ user, notify }: { user: User; notify: Notify }) {
 
   const load = useCallback(
     () =>
-      listUsers().then(
+      listUsers(user.id).then(
         (list) => {
           setUsers(list);
           setFailed(false);
         },
         () => setFailed(true),
       ),
-    [],
+    [user.id],
   );
 
   useEffect(() => {
@@ -145,7 +145,7 @@ export function People({ user, notify }: { user: User; notify: Notify }) {
 
   const add = async (event: FormEvent) => {
     event.preventDefault();
-    const message = await addUser(username, password);
+    const message = await addUser(user.id, username, password);
     setError(message);
     if (message) return;
 
@@ -161,7 +161,7 @@ export function People({ user, notify }: { user: User; notify: Notify }) {
       danger: true,
     });
     if (!ok) return;
-    const message = await deleteUser(person.id);
+    const message = await deleteUser(user.id, person.id);
     notify(message ?? `Deleted the account ${person.username}`, false);
     load();
   };
@@ -192,7 +192,7 @@ export function People({ user, notify }: { user: User; notify: Notify }) {
           </div>
           {resetting === person.id && (
             <PasswordForm
-              onSubmit={(_, next) => resetPassword(person.id, next)}
+              onSubmit={(_, next) => resetPassword(user.id, person.id, next)}
               onDone={() => {
                 setResetting(null);
                 notify(`New password set for ${person.username}. They were signed out everywhere.`, false);
