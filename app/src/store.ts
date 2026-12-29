@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { dataKey, rejectedKey, userFetch } from './api';
 import { createId, normalizeDoc } from './calc';
+import { samePlans } from './samePlans';
 import type { Doc } from './types';
 
 type StoredDoc = Doc & { dirty?: boolean };
@@ -215,7 +216,7 @@ export function useTrackerData(userId: number) {
         return;
       }
 
-      const lostEdits = local && dirty && JSON.stringify(normalizeDoc(local).plans) !== JSON.stringify(normalizeDoc(server).plans);
+      const lostEdits = local && dirty && !samePlans(normalizeDoc(local).plans, normalizeDoc(server).plans);
       if (lostEdits) writeLocal(rejectedKey(userId), { at: new Date().toISOString(), data: local });
       adoptServer(server);
       setStatus('saved');
