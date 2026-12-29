@@ -299,7 +299,7 @@ function LoanForm({ initial, defaultStart, onSave, onCancel, formatMoney }: Loan
           <NumberInput value={form.principal} onChange={(principal) => updateForm({ principal })} placeholder="10000" />
         </Field>
         <Field label="Annual interest %" hint="0 for an interest-free loan">
-          <NumberInput value={form.annualRate} onChange={(annualRate) => updateForm({ annualRate })} placeholder="15" />
+          <NumberInput rate value={form.annualRate} onChange={(annualRate) => updateForm({ annualRate })} placeholder="15" />
         </Field>
         <Field label="How you pay it back">
           <select value={form.paymentMode || 'installments'} onChange={(event) => updateForm({ paymentMode: event.target.value as Loan['paymentMode'] })}>

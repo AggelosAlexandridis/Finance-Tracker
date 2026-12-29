@@ -3,7 +3,7 @@ import MonthPicker from './MonthPicker';
 import { isYearMonth } from '../calc';
 import type { FormatMoney, Item, YearMonth } from '../types';
 
-export function parseAmount(input: string) {
+export function parseAmount(input: string, loneSeparatorIsDecimal = false) {
   let text = String(input).replace(/[\s€$£ ]/g, '');
   if (text === '') return null;
 
@@ -18,7 +18,7 @@ export function parseAmount(input: string) {
     // A lone separator followed by exactly 3 digits ("2,750", "1.000") is a thousands separator, otherwise a decimal point.
     const separator = lastComma >= 0 ? ',' : '.';
     const parts = text.split(separator);
-    const isThousands = parts.length > 2 || new RegExp(`^[-+]?[1-9]\\d{0,2}\\${separator}\\d{3}$`).test(text);
+    const isThousands = !loneSeparatorIsDecimal && (parts.length > 2 || new RegExp(`^[-+]?[1-9]\\d{0,2}\\${separator}\\d{3}$`).test(text));
     text = isThousands ? parts.join('') : text.replace(separator, '.');
   }
 
@@ -32,13 +32,15 @@ interface NumberInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, '
   value: number | null | undefined;
   onChange: (value: number | null) => void;
   integer?: boolean;
+  /** for percentages, where 4.125 is never four thousand */
+  rate?: boolean;
 }
 
-export function NumberInput({ value, onChange, className = '', integer = false, ...rest }: NumberInputProps) {
+export function NumberInput({ value, onChange, className = '', integer = false, rate = false, ...rest }: NumberInputProps) {
   const [text, setText] = useState(toText(value));
   const focused = useRef(false);
 
-  const invalid = Number.isNaN(parseAmount(text));
+  const invalid = Number.isNaN(parseAmount(text, rate));
 
   useEffect(() => {
     if (!focused.current) setText(toText(value));
@@ -62,7 +64,7 @@ export function NumberInput({ value, onChange, className = '', integer = false, 
       }}
       onChange={(event) => {
         setText(event.target.value);
-        const amount = parseAmount(event.target.value);
+        const amount = parseAmount(event.target.value, rate);
         if (amount === null) return onChange(null);
         if (Number.isFinite(amount)) onChange(integer ? Math.floor(amount) : amount);
       }}

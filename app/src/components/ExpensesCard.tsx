@@ -273,7 +273,7 @@ function SplitPanel({ name, price: givenPrice, from, planEnd, formatMoney, onApp
         Pay <strong>{name}</strong> {price > 0 ? <>({formatMoney(price)})</> : <span className="muted">(enter an amount first)</span>} in
         <NumberInput integer className="short" value={parts} onChange={(value) => setParts(value ?? 0)} aria-label="Number of payments" />
         monthly payments, with
-        <NumberInput className="short" placeholder="0" value={rate} onChange={setRate} aria-label="Interest per year" />% interest a year
+        <NumberInput rate className="short" placeholder="0" value={rate} onChange={setRate} aria-label="Interest per year" />% interest a year
       </div>
       {valid && (
         <div className="muted small">
