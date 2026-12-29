@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { monthLabel, roundToCents, toNumber } from '../calc';
+import { goalBalance, monthLabel, roundToCents } from '../calc';
 import DetailedTable from './DetailedTable';
 import GoalProgressCard from './GoalProgressCard';
 import LoanProgressCard from './LoanProgressCard';
@@ -53,7 +53,7 @@ export default function Overview({ data, derived, formatMoney, onOpenMonth }: Vi
       return total + (schedule.byMonth[yearMonth]?.closing ?? schedule.endBalance);
     }, 0);
 
-  const goalSaved = (yearMonth: YearMonth) => goals.reduce((total, stats) => total + (stats.byMonth[yearMonth]?.saved ?? toNumber(stats.goal.startingAmount)), 0);
+  const goalSaved = (yearMonth: YearMonth) => goals.reduce((total, stats) => total + goalBalance(stats, yearMonth), 0);
 
   return (
     <div>

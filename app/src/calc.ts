@@ -422,9 +422,8 @@ export function goalStats(goal: Goal, months: PlanData['months'], timeline: Year
   return stats;
 }
 
-export function goalBalanceBefore(stats: GoalStats, yearMonth: YearMonth) {
-  const row = stats.byMonth[yearMonth];
-  return row ? row.saved - row.contribution : toNumber(stats.goal.startingAmount);
+export function goalBalance(stats: GoalStats, yearMonth: YearMonth) {
+  return stats.byMonth[yearMonth]?.saved ?? toNumber(stats.goal.startingAmount);
 }
 
 interface Summary {

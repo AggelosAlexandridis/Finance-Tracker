@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { addMonths, goalBalanceBefore, monthLabel, roundToCents, toNumber } from '../calc';
+import { addMonths, goalBalance, monthLabel, roundToCents, toNumber } from '../calc';
 import { Bar, NumberInput, RepeatPanel } from './ui';
 import type { EditMonth, EditMonthRange, FormatMoney, Goal, GoalStats, Month, Notify, YearMonth } from '../types';
 
@@ -29,7 +29,7 @@ export default function GoalContributionsCard({ goals, total, ...rowProps }: Pro
   const isVisible = (stats: GoalStats) => {
     const { id, deadline } = stats.goal;
     const isOpen = !deadline || deadline >= yearMonth;
-    return isOpen || toNumber(month?.contributions?.[id]) !== 0 || goalBalanceBefore(stats, yearMonth) > 0;
+    return isOpen || toNumber(month?.contributions?.[id]) !== 0 || goalBalance(stats, yearMonth) > 0;
   };
 
   return (
@@ -70,7 +70,7 @@ function GoalContributionRow({
 
   const row = byMonth[yearMonth];
   const amount = toNumber(month?.contributions?.[goal.id]);
-  const available = goalBalanceBefore(stats, yearMonth);
+  const available = goalBalance(stats, yearMonth);
   const panelName = `goal:${goal.id}`;
   const takePanelName = `take:${goal.id}`;
   const repeatUntil = goal.deadline && goal.deadline < planEnd && goal.deadline >= nextYearMonth ? goal.deadline : planEnd;

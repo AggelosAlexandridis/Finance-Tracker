@@ -1,4 +1,4 @@
-import { expenseAmount, fixedForMonth, monthLabel, roundToCents, toNumber } from '../calc';
+import { expenseAmount, fixedForMonth, goalBalance, monthLabel, roundToCents, toNumber } from '../calc';
 import { monthClass, OpenMonthButton, selectMonthTitle } from './monthCells';
 import type { Derived, FormatMoney, Plan, Summary, YearMonth } from '../types';
 
@@ -92,7 +92,7 @@ export default function DetailedTable({ data, derived, formatMoney, upTo, end, o
   const goalBalances = goals.map((stats) => ({
     key: `saved:${stats.goal.id}`,
     label: `${stats.goal.name} saved`,
-    byMonth: Object.fromEntries(timeline.map((yearMonth) => [yearMonth, stats.byMonth[yearMonth]?.saved ?? toNumber(stats.goal.startingAmount)])),
+    byMonth: Object.fromEntries(timeline.map((yearMonth) => [yearMonth, goalBalance(stats, yearMonth)])),
   }));
 
   const totalOf = (byMonth: ByMonth) => counted.reduce((total, yearMonth) => total + (byMonth[yearMonth] || 0), 0);

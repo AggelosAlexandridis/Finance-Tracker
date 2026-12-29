@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { goalBalanceBefore, monthLabel, roundToCents } from '../calc';
+import { goalBalance, monthLabel, roundToCents } from '../calc';
 import { NumberInput } from './ui';
 import type { FormatMoney, Goal, GoalStats, Summary, YearMonth } from '../types';
 
@@ -14,7 +14,7 @@ interface Props {
 
 export default function MonthSummary({ yearMonth, summary, goals, shortBy, formatMoney, onTakeOut }: Props) {
   const sources = goals
-    .map((stats) => ({ goal: stats.goal, available: goalBalanceBefore(stats, yearMonth) }))
+    .map((stats) => ({ goal: stats.goal, available: goalBalance(stats, yearMonth) }))
     .filter(({ available }) => available > 0);
 
   return (
