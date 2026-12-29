@@ -72,7 +72,7 @@ export function useTrackerData(userId: number) {
   const inflight = useRef<Doc | null>(null);
   const saving = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const flushRef = useRef<() => void>(() => {});
+  const flushRef = useRef<() => Promise<void>>(async () => {});
 
   const past = useRef<Doc[]>([]);
   const future = useRef<Doc[]>([]);
@@ -281,6 +281,12 @@ export function useTrackerData(userId: number) {
     return () => window.removeEventListener('pagehide', saveOnClose);
   }, [userId]);
 
+  const saveNow = useCallback(async () => {
+    while (saving.current) await new Promise((resolve) => setTimeout(resolve, 50));
+    await flushRef.current();
+    return !pending.current;
+  }, []);
+
   const signedIn = useCallback(() => {
     setNeedsLogin(false);
     if (!dataRef.current) setLoadKey((current) => current + 1);
@@ -340,5 +346,5 @@ export function useTrackerData(userId: number) {
 
   const dismissConflict = useCallback(() => setStatus('saved'), []);
 
-  return { data, status, epoch, update, replace, dismissConflict, undo, redo, canUndo: undoCounts.undo > 0, canRedo: undoCounts.redo > 0, needsLogin, signedIn };
+  return { data, status, epoch, update, replace, dismissConflict, undo, redo, canUndo: undoCounts.undo > 0, canRedo: undoCounts.redo > 0, needsLogin, signedIn, saveNow };
 }

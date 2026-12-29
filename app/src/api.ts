@@ -41,15 +41,6 @@ export async function signIn(username: string, password: string, remember: boole
   }
 }
 
-export async function signOut(userId: number, everywhere = false) {
-  try {
-    await postJson(everywhere ? '/api/logout-all' : '/api/logout');
-  } finally {
-    for (const key of [dataKey(userId), rejectedKey(userId), LAST_USER_KEY]) localStorage.removeItem(key);
-    window.location.reload();
-  }
-}
-
 async function requestError(request: Promise<Response>): Promise<string | null> {
   try {
     const response = await request;
@@ -61,6 +52,15 @@ async function requestError(request: Promise<Response>): Promise<string | null> 
   } catch {
     return "Can't reach the server. Check your connection.";
   }
+}
+
+export async function signOut(userId: number, everywhere = false) {
+  const error = await requestError(postJson(everywhere ? '/api/logout-all' : '/api/logout'));
+  if (error) return error;
+
+  for (const key of [dataKey(userId), rejectedKey(userId), LAST_USER_KEY]) localStorage.removeItem(key);
+  window.location.reload();
+  return null;
 }
 
 export const changePassword = (current: string, password: string) => requestError(postJson('/api/password', { current, password }));

@@ -1,12 +1,18 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { addUser, changePassword, deleteUser, getSession, listUsers, resetPassword, signOut, type Session } from '../api';
+import { addUser, changePassword, deleteUser, getSession, listUsers, rejectedKey, resetPassword, signOut, type Session } from '../api';
 import type { Notify, User } from '../types';
 import { useConfirm } from './ConfirmDialog';
 import { Field } from './ui';
 
 const MIN_PASSWORD = 8;
 
-export function Account({ user, notify }: { user: User; notify: Notify }) {
+interface AccountProps {
+  user: User;
+  notify: Notify;
+  saveNow: () => Promise<boolean>;
+}
+
+export function Account({ user, notify, saveNow }: AccountProps) {
   const confirm = useConfirm();
 
   const [session, setSession] = useState<Session | null>(null);
@@ -15,6 +21,18 @@ export function Account({ user, notify }: { user: User; notify: Notify }) {
   useEffect(() => {
     getSession().then(setSession, () => {});
   }, []);
+
+  const leave = async (everywhere: boolean) => {
+    if (everywhere && !(await confirm('Sign out on every device, including this one?', { confirmLabel: 'Sign out everywhere' }))) return;
+
+    const saved = await saveNow();
+    const hasUnsavedChanges = !saved || localStorage.getItem(rejectedKey(user.id)) != null;
+    const message = "This browser has changes that aren't on the server. Signing out deletes them.\n\nSign out anyway?";
+    if (hasUnsavedChanges && !(await confirm(message, { confirmLabel: 'Delete and sign out', danger: true }))) return;
+
+    const error = await signOut(user.id, everywhere);
+    if (error) notify(`Not signed out. ${error}`, false);
+  };
 
   return (
     <section className="card">
@@ -26,11 +44,8 @@ export function Account({ user, notify }: { user: User; notify: Notify }) {
       </p>
       <div className="row">
         <button onClick={() => setChanging(!changing)}>Change password</button>
-        <button onClick={() => signOut(user.id)}>Sign out</button>
-        <button
-          onClick={async () => (await confirm('Sign out on every device, including this one?', { confirmLabel: 'Sign out everywhere' })) && signOut(user.id, true)}
-          title="For example if you lost a phone"
-        >
+        <button onClick={() => leave(false)}>Sign out</button>
+        <button onClick={() => leave(true)} title="For example if you lost a phone">
           Sign out everywhere
         </button>
       </div>

@@ -58,7 +58,7 @@ function isTextField(target: EventTarget | null) {
 }
 
 export default function App({ user, onUserChange }: { user: User; onUserChange: (user: User) => void }) {
-  const { data: doc, status, epoch, update: updateDoc, replace: replaceDoc, dismissConflict, undo, redo, canUndo, canRedo, needsLogin, signedIn } = useTrackerData(user.id);
+  const { data: doc, status, epoch, update: updateDoc, replace: replaceDoc, dismissConflict, undo, redo, canUndo, canRedo, needsLogin, signedIn, saveNow } = useTrackerData(user.id);
   const [theme, setTheme] = useTheme();
 
   const [planId, setPlanId] = useState<string | null>(null);
@@ -213,7 +213,7 @@ export default function App({ user, onUserChange }: { user: User; onUserChange: 
         {tab === 'fixed' && <FixedView {...props} />}
         {tab === 'loans' && <LoansView {...props} />}
         {tab === 'goals' && <GoalsView {...props} />}
-        {tab === 'settings' && <SettingsView {...props} user={user} doc={doc} replace={replace} replaceDoc={replaceDoc} status={status} />}
+        {tab === 'settings' && <SettingsView {...props} user={user} doc={doc} replace={replace} replaceDoc={replaceDoc} saveNow={saveNow} status={status} />}
       </main>
 
       {toast && (

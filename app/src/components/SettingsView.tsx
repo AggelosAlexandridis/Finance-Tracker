@@ -16,10 +16,11 @@ interface Props extends ViewProps {
   doc: Doc;
   replace: (plan: PlanData) => void;
   replaceDoc: (doc: unknown) => void;
+  saveNow: () => Promise<boolean>;
   status: string;
 }
 
-export default function SettingsView({ user, data, doc, update, replace, replaceDoc, status, notify }: Props) {
+export default function SettingsView({ user, data, doc, update, replace, replaceDoc, saveNow, status, notify }: Props) {
   const confirm = useConfirm();
 
   const fileRef = useRef<HTMLInputElement>(null);
@@ -126,7 +127,7 @@ export default function SettingsView({ user, data, doc, update, replace, replace
           </div>
         </section>
 
-        <Account user={user} notify={notify} />
+        <Account user={user} notify={notify} saveNow={saveNow} />
         {user.admin && <People user={user} notify={notify} />}
         <UnsavedChange userId={user.id} replaceDoc={replaceDoc} notify={notify} />
         <VersionHistory userId={user.id} replaceDoc={replaceDoc} notify={notify} />
