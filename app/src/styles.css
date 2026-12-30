@@ -146,7 +146,7 @@ main { max-width: 1680px; margin: 0 auto; padding: 20px 32px 60px; }
 
 .month-grid { display: grid; grid-template-columns: 1fr 300px; gap: 16px; align-items: start; }
 .month-main { display: grid; gap: 16px; }
-.summary { position: sticky; top: 76px; }
+.summary { position: sticky; top: calc(var(--topbar-height) + var(--month-bar-height)); }
 .summary dl { margin: 12px 0 0; }
 .summary dl > div { display: flex; justify-content: space-between; padding: 6px 0; font-variant-numeric: tabular-nums; }
 .summary dt { color: var(--muted); }
@@ -535,3 +535,28 @@ html { scroll-behavior: smooth; }
 .take-from input.num { width: 100px; background: var(--card); }
 .take-from select { flex: 1 1 100%; min-width: 0; background: var(--card); padding: 6px 8px; }
 .take-from button.primary { flex: 1 1 100%; }
+
+.month-view { --topbar-height: 60px; --month-bar-height: 0px; }
+/* flow-root keeps the last child's margin inside, so the cards don't show through below the months */
+.month-bar, .month-pick { display: flow-root; }
+.month-bar {
+  position: sticky; top: var(--topbar-height); z-index: 9;
+  margin: -12px -16px 0; padding: 12px 16px 0; background: var(--bg);
+}
+.month-grid :is(input, select, button), .copy-panel { scroll-margin-top: calc(var(--topbar-height) + var(--month-bar-height) + 8px); }
+.copy-panel { scroll-margin-bottom: 90px; }
+/* less room: only the months stay, the range and copy button scroll away */
+@media (max-width: 860px), (max-height: 700px) {
+  .month-bar { display: contents; }
+  .month-pick {
+    position: sticky; top: var(--topbar-height); z-index: 9;
+    margin: 0 -12px; padding: 8px 12px 0; background: var(--bg);
+  }
+  .month-pick .strip { margin: 0 -12px 8px; padding-left: 12px; padding-right: 12px; }
+  .month-pick .month-head { margin-bottom: 10px; }
+  .month-pick .kbd-hint { display: none; }
+}
+/* a phone on its side has no room to keep them */
+@media (max-height: 480px) {
+  .month-pick { position: static; }
+}
