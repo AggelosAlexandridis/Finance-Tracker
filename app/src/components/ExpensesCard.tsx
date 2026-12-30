@@ -1,8 +1,9 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { addMonths, breakdownText, cloneItems, everyLabel, expenseAmount, fixedForMonth, monthLabel, recurringEvery, splitPayments, createId } from '../calc';
 import RepeatEvery from './RepeatEvery';
+import SplitPreview from './SplitPreview';
 import { ItemsEditor, NumberInput, RepeatPanel } from './ui';
-import type { EditMonth, Expense, FixedExpense, FormatMoney, Month, Plan, Summary, UpdatePlan, YearMonth } from '../types';
+import type { EditMonth, Expense, FixedExpense, FormatMoney, Month, Plan, PurchasePayment, Summary, UpdatePlan, YearMonth } from '../types';
 
 interface SplitOptions {
   parts: number;
@@ -33,9 +34,11 @@ interface Props {
   formatMoney: FormatMoney;
   planEnd: YearMonth;
   onManageFixed: () => void;
+  purchasePayments: PurchasePayment[];
+  onManagePurchases: () => void;
 }
 
-export default function ExpensesCard({ data, yearMonth, summary, edit, update, formatMoney, planEnd, onManageFixed }: Props) {
+export default function ExpensesCard({ data, yearMonth, summary, edit, update, formatMoney, planEnd, onManageFixed, purchasePayments, onManagePurchases }: Props) {
   const fixed = fixedForMonth(data, yearMonth);
   const oneOff = data.months[yearMonth]?.expenses || [];
 
@@ -196,6 +199,34 @@ export default function ExpensesCard({ data, yearMonth, summary, edit, update, f
         </ul>
       )}
 
+      {purchasePayments.length > 0 && (
+        <>
+          <div className="sub-head">
+            <span>
+              Things to buy <span className="muted">· {formatMoney(summary.purchases)}</span>
+            </span>
+            <button className="link small" onClick={onManagePurchases}>
+              Manage things to buy →
+            </button>
+          </div>
+          <ul className="lines fixed-lines">
+            {purchasePayments.map(({ purchase, part, amount }) => (
+              <li key={purchase.id}>
+                <div className="grow">
+                  {purchase.name}
+                  {purchase.parts > 1 && (
+                    <div className="muted small">
+                      payment {part} of {purchase.parts}
+                    </div>
+                  )}
+                </div>
+                <span className="amount">{formatMoney(amount)}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
       <div className="sub-head">
         <span>
           This month only <span className="muted">· {formatMoney(summary.oneOff)}</span>
@@ -262,10 +293,6 @@ function SplitPanel({ name, price: givenPrice, from, planEnd, formatMoney, onApp
 
   const count = Math.floor(parts) || 0;
   const valid = price > 0 && count >= 2 && count <= 120 && !((rate ?? 0) < 0);
-  const payments = valid ? splitPayments(price, count, rate) : [];
-  const total = payments.reduce((sum, amount) => sum + amount, 0);
-  const lastMonth = addMonths(from, count - 1);
-  const sameAmount = payments.every((amount) => amount === payments[0]);
 
   return (
     <div className="repeat-panel split-panel">
@@ -275,14 +302,7 @@ function SplitPanel({ name, price: givenPrice, from, planEnd, formatMoney, onApp
         monthly payments, with
         <NumberInput rate className="short" placeholder="0" value={rate} onChange={setRate} aria-label="Interest per year" />% interest a year
       </div>
-      {valid && (
-        <div className="muted small">
-          {sameAmount ? `${count} × ${formatMoney(payments[0])}` : `${count - 1} × ${formatMoney(payments[0])} + ${formatMoney(payments.at(-1))}`}, {monthLabel(from)} to {monthLabel(lastMonth)}
-          {' · '}
-          {formatMoney(total)} in total{total - price > 0.005 && <> ({formatMoney(total - price)} interest)</>}
-          {lastMonth > planEnd && <span className="neg"> · the last payments are after the plan ends ({monthLabel(planEnd)})</span>}
-        </div>
-      )}
+      {valid && <SplitPreview price={price} parts={count} rate={rate} from={from} planEnd={planEnd} formatMoney={formatMoney} />}
       {!valid && price > 0 && <div className="muted small">Choose 2 to 120 payments.</div>}
       <div className="row">
         <span className="grow" />

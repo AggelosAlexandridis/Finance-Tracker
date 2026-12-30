@@ -9,6 +9,7 @@ import Overview from './components/Overview';
 import FixedView from './components/FixedView';
 import LoansView from './components/LoansView';
 import GoalsView from './components/GoalsView';
+import PurchasesView from './components/PurchasesView';
 import SettingsView from './components/SettingsView';
 import Login from './components/Login';
 
@@ -16,6 +17,7 @@ const TABS: [string, string][] = [
   ['overview', 'Overview'],
   ['month', 'Months'],
   ['fixed', 'Fixed expenses'],
+  ['purchases', 'To buy'],
   ['loans', 'Loans'],
   ['goals', 'Goals'],
   ['settings', 'Settings'],
@@ -211,6 +213,7 @@ export default function App({ user, onUserChange }: { user: User; onUserChange: 
           />
         )}
         {tab === 'fixed' && <FixedView {...props} />}
+        {tab === 'purchases' && <PurchasesView {...props} />}
         {tab === 'loans' && <LoansView {...props} />}
         {tab === 'goals' && <GoalsView {...props} />}
         {tab === 'settings' && <SettingsView {...props} user={user} doc={doc} replace={replace} replaceDoc={replaceDoc} saveNow={saveNow} status={status} />}

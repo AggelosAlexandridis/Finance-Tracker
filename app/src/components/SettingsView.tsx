@@ -62,7 +62,7 @@ export default function SettingsView({ user, data, doc, update, replace, replace
   };
 
   const reset = async () => {
-    if (!(await confirm(`Empty the plan "${data.name}"? Its months, fixed expenses, loans and goals are deleted. Your other plans are not touched.`, { confirmLabel: 'Empty plan', danger: true }))) return;
+    if (!(await confirm(`Empty the plan "${data.name}"? Its months, fixed expenses, things to buy, loans and goals are deleted. Your other plans are not touched.`, { confirmLabel: 'Empty plan', danger: true }))) return;
     replace(emptyPlan(data.name, data));
     notify(`Emptied "${data.name}"`);
   };

@@ -58,6 +58,7 @@ model Plan {
   expenses      Expense[]
   loans         Loan[]
   goals         Goal[]
+  purchases     Purchase[]
   user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, key])
@@ -224,6 +225,20 @@ model GoalContribution {
   goal   Goal   @relation(fields: [planId, goalId], references: [planId, id], onDelete: Cascade)
 
   @@id([planId, goalId, month])
+}
+
+model Purchase {
+  planId     String
+  id         String
+  position   Int
+  name       String
+  price      Float
+  startMonth String?
+  parts      Int     @default(1)
+  rate       Float   @default(0)
+  plan       Plan    @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@id([planId, id])
 }
 
 model Snapshot {

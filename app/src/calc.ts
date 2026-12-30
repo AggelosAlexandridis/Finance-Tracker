@@ -1,4 +1,4 @@
-import type { Doc, Expense, FixedExpense, FormatMoney, Goal, GoalStats, Item, Loan, Month, Plan, PlanData, Settings, YearMonth } from './types';
+import type { Doc, Expense, FixedExpense, FormatMoney, Goal, GoalStats, Item, Loan, Month, Plan, PlanData, Purchase, PurchasePayment, Settings, YearMonth } from './types';
 
 export const createId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
@@ -54,6 +54,7 @@ export function emptyData(): PlanData & { version: number; updatedAt: number } {
     recurring: [],
     loans: [],
     goals: [],
+    purchases: [],
   };
 }
 
@@ -83,12 +84,13 @@ export function normalize(input: unknown) {
     recurring: Array.isArray(data.recurring) ? data.recurring : [],
     loans: Array.isArray(data.loans) ? data.loans : [],
     goals: Array.isArray(data.goals) ? data.goals : [],
+    purchases: Array.isArray(data.purchases) ? data.purchases : [],
   };
 }
 
 function planFields(plan: unknown): PlanData {
-  const { settings, months, recurring, loans, goals } = normalize(plan);
-  return { settings, months, recurring, loans, goals };
+  const { settings, months, recurring, loans, goals, purchases } = normalize(plan);
+  return { settings, months, recurring, loans, goals, purchases };
 }
 
 export function emptyPlan(name = 'New plan', from?: Plan): Plan {
@@ -209,6 +211,12 @@ export function splitPayments(price: number | null, parts: number, annualRate: n
   const regular = roundToCents(payment);
   const last = roundToCents(total - regular * (count - 1));
   return [...Array(count - 1).fill(regular), last];
+}
+
+export function purchasePayments(purchase: Purchase): PurchasePayment[] {
+  const { startMonth, price, parts, rate } = purchase;
+  if (!startMonth) return [];
+  return splitPayments(price, parts, rate).map((amount, index) => ({ purchase, yearMonth: addMonths(startMonth, index), part: index + 1, amount }));
 }
 
 export function fixedInstallment(loan: Loan) {
@@ -432,6 +440,7 @@ interface Summary {
   otherIncome: number;
   fixed: number;
   oneOff: number;
+  purchases: number;
   expenses: number;
   loans: number;
   goals: number;
@@ -452,6 +461,9 @@ export function derive(data: PlanData, now: YearMonth = currentYearMonth()) {
   const goals = data.goals.map((goal) => goalStats(goal, data.months, goalTimeline, now));
   const goalIds = new Set(data.goals.map((goal) => goal.id));
 
+  const paymentsByMonth: Record<YearMonth, PurchasePayment[] | undefined> = {};
+  for (const payment of data.purchases.flatMap(purchasePayments)) (paymentsByMonth[payment.yearMonth] ??= []).push(payment);
+
   const summaries: Record<YearMonth, Summary> = {};
   for (const yearMonth of timeline) {
     const month = data.months[yearMonth] || {};
@@ -461,7 +473,8 @@ export function derive(data: PlanData, now: YearMonth = currentYearMonth()) {
 
     const fixed = fixedForMonth(data, yearMonth).reduce((sum, { fixedExpense, skipped }) => sum + (skipped ? 0 : expenseAmount(fixedExpense)), 0);
     const oneOff = (month.expenses || []).reduce((sum, expense) => sum + expenseAmount(expense), 0);
-    const expenses = fixed + oneOff;
+    const purchases = (paymentsByMonth[yearMonth] || []).reduce((sum, payment) => sum + payment.amount, 0);
+    const expenses = fixed + oneOff + purchases;
 
     const loans = schedules.reduce((sum, schedule) => sum + (schedule.byMonth[yearMonth]?.payment || 0), 0);
 
@@ -476,6 +489,7 @@ export function derive(data: PlanData, now: YearMonth = currentYearMonth()) {
       otherIncome,
       fixed,
       oneOff,
+      purchases,
       expenses,
       loans,
       goals: goalsTotal,
@@ -485,5 +499,5 @@ export function derive(data: PlanData, now: YearMonth = currentYearMonth()) {
     };
   }
 
-  return { timeline, schedules, goals, summaries, now };
+  return { timeline, schedules, goals, paymentsByMonth, summaries, now };
 }

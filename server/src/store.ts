@@ -20,6 +20,7 @@ const TABLES: [keyof Rows, string][] = [
   ['loanInterestOverrides', 'loanInterestOverride'],
   ['goals', 'goal'],
   ['goalContributions', 'goalContribution'],
+  ['purchases', 'purchase'],
 ];
 
 type Database = Prisma.TransactionClient;

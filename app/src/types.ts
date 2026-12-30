@@ -84,6 +84,23 @@ export interface Goal {
   startingAmount: number | null;
 }
 
+export interface Purchase {
+  id: string;
+  name: string;
+  price: number | null;
+  /** month of the first payment, or null while it isn't decided */
+  startMonth: YearMonth | null;
+  parts: number;
+  rate: number | null;
+}
+
+export interface PurchasePayment {
+  purchase: Purchase;
+  yearMonth: YearMonth;
+  part: number;
+  amount: number;
+}
+
 export interface Settings {
   currency: string;
   defaultIncome: number;
@@ -97,6 +114,7 @@ export interface PlanData {
   recurring: FixedExpense[];
   loans: Loan[];
   goals: Goal[];
+  purchases: Purchase[];
 }
 
 export interface Plan extends PlanData {

@@ -19,7 +19,7 @@ function addTo(rowsByKey: Rows, key: string, label: string, yearMonth: YearMonth
   row.byMonth[yearMonth] = (row.byMonth[yearMonth] || 0) + amount;
 }
 
-function expenseRows(data: Plan, timeline: YearMonth[]) {
+function expenseRows(data: Plan, { timeline, paymentsByMonth }: Derived) {
   const rowsByKey = new Map() as Rows;
   const nameKey = (name: string) => `expense:${(name || '').trim().toLowerCase()}`;
 
@@ -30,6 +30,7 @@ function expenseRows(data: Plan, timeline: YearMonth[]) {
     for (const expense of data.months[yearMonth]?.expenses || []) {
       addTo(rowsByKey, nameKey(expense.name), expense.name || 'Expense', yearMonth, expenseAmount(expense), { fixed: !!expense.fromRecurring });
     }
+    for (const { purchase, amount } of paymentsByMonth[yearMonth] || []) addTo(rowsByKey, `purchase:${purchase.id}`, purchase.name, yearMonth, amount);
   }
 
   return [...rowsByKey.values()].filter((row) => Object.values(row.byMonth).some((amount) => amount)).sort((first, second) => Number(!!second.fixed) - Number(!!first.fixed));
@@ -63,7 +64,7 @@ export default function DetailedTable({ data, derived, formatMoney, upTo, end, o
   const { timeline, summaries, schedules, goals, now } = derived;
   const counted = timeline.slice(0, timeline.indexOf(end) + 1);
 
-  const expenses = expenseRows(data, timeline);
+  const expenses = expenseRows(data, derived);
   const otherIncomes = incomeRows(data, timeline);
 
   const loanPayments = schedules.map((schedule) => ({

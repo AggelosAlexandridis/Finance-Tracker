@@ -560,3 +560,11 @@ html { scroll-behavior: smooth; }
 @media (max-height: 480px) {
   .month-pick { position: static; }
 }
+
+.purchase-head { margin-bottom: 0; }
+table.purchase-months td:nth-child(2) { white-space: normal; text-align: left; }
+table.purchase-months th:nth-child(2) { text-align: left; }
+@media (min-width: 861px) and (max-width: 1300px) {
+  .tabs { gap: 2px; }
+  .tabs button { padding: 8px 9px; }
+}

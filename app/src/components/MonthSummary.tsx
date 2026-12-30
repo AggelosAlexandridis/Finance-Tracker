@@ -33,6 +33,12 @@ export default function MonthSummary({ yearMonth, summary, goals, shortBy, forma
           <dt>Other expenses</dt>
           <dd>−{formatMoney(summary.oneOff)}</dd>
         </div>
+        {summary.purchases > 0 && (
+          <div>
+            <dt>Things to buy</dt>
+            <dd>−{formatMoney(summary.purchases)}</dd>
+          </div>
+        )}
         <div>
           <dt>Loan payments</dt>
           <dd>−{formatMoney(summary.loans)}</dd>

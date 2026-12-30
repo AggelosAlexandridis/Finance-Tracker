@@ -1,6 +1,6 @@
 import type { Plan } from './types';
 
-const SERVER_DEFAULTS: Record<string, unknown> = { interestMethod: 'monthly', paymentMode: 'installments', every: 1 };
+const SERVER_DEFAULTS: Record<string, unknown> = { interestMethod: 'monthly', paymentMode: 'installments', every: 1, parts: 1 };
 
 function isBlank(key: string, value: unknown) {
   if (value == null) return true;

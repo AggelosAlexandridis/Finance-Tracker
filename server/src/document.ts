@@ -24,6 +24,7 @@ export interface Rows {
   loanInterestOverrides: Db.LoanInterestOverride[];
   goals: Db.Goal[];
   goalContributions: Db.GoalContribution[];
+  purchases: Db.Purchase[];
 }
 
 interface KnownIds {
@@ -174,6 +175,23 @@ function addGoals(rows: Rows, planId: string, goals: Loose[] | undefined) {
   return knownIds;
 }
 
+function addPurchases(rows: Rows, planId: string, purchases: Loose[] | undefined) {
+  const purchaseIds = uniqueIds();
+
+  (purchases || []).forEach((purchase, position) => {
+    rows.purchases.push({
+      planId,
+      id: purchaseIds(purchase.id),
+      position,
+      name: toText(purchase.name),
+      price: toNumber(purchase.price),
+      startMonth: purchase.startMonth || null,
+      parts: Math.max(1, Math.round(toNumber(purchase.parts, 1))),
+      rate: toNumber(purchase.rate),
+    });
+  });
+}
+
 function addMonths(rows: Rows, planId: string, months: Loose | undefined, knownIds: KnownIds) {
   const expenseIds = uniqueIds();
   const incomeIds = uniqueIds();
@@ -232,6 +250,7 @@ export function docToRows(doc: DocInput, userId: number): Rows {
     loanInterestOverrides: [],
     goals: [],
     goalContributions: [],
+    purchases: [],
   };
   const planKeys = uniqueIds();
 
@@ -262,6 +281,7 @@ export function docToRows(doc: DocInput, userId: number): Rows {
       goals: addGoals(rows, planId, plan.goals),
     };
     addMonths(rows, planId, plan.months, knownIds);
+    addPurchases(rows, planId, plan.purchases);
   });
   return rows;
 }
@@ -325,6 +345,7 @@ export function rowsToDoc(rows: Rows, meta: Pick<Db.Meta, 'rev' | 'updatedAt'> |
         interestOverrides: Object.fromEntries((interestOverrides.get(pairKey(planId, loan.id)) || []).map(({ month, amount }) => [month, amount])),
       })),
       goals: rows.goals.filter(inPlan).sort(byPosition).map(({ planId, position, ...goal }) => goal),
+      purchases: rows.purchases.filter(inPlan).sort(byPosition).map(({ planId, position, ...purchase }) => purchase),
     };
   });
 

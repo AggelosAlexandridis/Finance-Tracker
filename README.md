@@ -29,6 +29,7 @@ Most budget apps tell you what you already spent. Tracker looks ahead: enter you
 - 📅 **Month-by-month planning**: income, fixed and one-off expenses, loan payments and savings, with the leftover for each month.
 - 🔁 **Fixed expenses**: every month, every few months or once a year. Skip or change one for a single month, or change it from a month onwards.
 - 🧾 **Pay in parts**: split a purchase over several months, with or without interest.
+- 🛒 **Things to buy**: list what you want, pick a month, pay at once or in parts (e.g. 3 with Klarna), and see what you need each month.
 - 🏦 **Loans**: fixed installments or any amount you like, monthly or daily interest, a full schedule and a payoff date. Correct the interest from your bank statement when it differs.
 - 🎯 **Savings goals**: set a target and an optional deadline, and see whether you will make it or how much more a month you need.
 - 🔀 **Several plans**: copy your plan, try "what if I pay the loan off faster?" and compare the spare cash.

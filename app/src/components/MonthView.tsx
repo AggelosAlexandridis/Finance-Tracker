@@ -19,14 +19,14 @@ interface Props extends ViewProps {
 }
 
 export default function MonthView({ data, update, derived, formatMoney, notify, selected, onSelect, onManageFixed, onNavigate }: Props) {
-  const { timeline, schedules, goals, summaries, now } = derived;
+  const { timeline, schedules, goals, paymentsByMonth, summaries, now } = derived;
 
   const yearMonth = timeline.includes(selected) ? selected : timeline.includes(now) ? now : timeline[0];
   const index = timeline.indexOf(yearMonth);
   const planEnd = data.settings.endMonth;
 
   const summary = summaries[yearMonth];
-  const isEmpty = !data.recurring.length && !data.loans.length && !data.goals.length && !Object.keys(data.months).length;
+  const isEmpty = !data.recurring.length && !data.loans.length && !data.goals.length && !data.purchases.length && !Object.keys(data.months).length;
   const shortBy = Math.max(0, -summary.leftover);
 
   const [panel, setPanel] = useState<string | null>(null);
@@ -216,6 +216,8 @@ export default function MonthView({ data, update, derived, formatMoney, notify, 
             formatMoney={formatMoney}
             planEnd={planEnd}
             onManageFixed={onManageFixed}
+            purchasePayments={paymentsByMonth[yearMonth] || []}
+            onManagePurchases={() => onNavigate('purchases')}
           />
 
           <LoanPaymentsCard

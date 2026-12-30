@@ -57,6 +57,7 @@ SQLite file `server/data/app.db`, managed with Prisma (`server/prisma/schema.pri
 | `Expense`, `ExpenseItem` | one-off expenses per month and their breakdown |
 | `Loan`, `LoanPayment`, `LoanInterestOverride` | loans, what is paid each month, interest from bank statements |
 | `Goal`, `GoalContribution` | goals and what goes into them each month |
+| `Purchase` | things to buy: price, first payment month and number of monthly payments |
 | `Meta` | per user: the revision number of their data (stops stale saves) |
 | `Snapshot` | version history, per user |
 
